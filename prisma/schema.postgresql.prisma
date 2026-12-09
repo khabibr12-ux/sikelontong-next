@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id         Int       @id @default(autoincrement())
+  sku        String    @unique(map: "products_sku_key")
+  name       String
+  category   String
+  categoryId Int?     @map("category_id")
+  unit       String    @default("pcs")
+  imagePath  String    @default("") @map("image_path")
+  cost       Int       @default(0)
+  price      Int
+  stock      Int       @default(0)
+  minStock   Int       @default(5) @map("min_stock")
+  createdAt  String    @map("created_at")
+  categoryRef Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  saleItems  SaleItem[]
+  purchaseItems PurchaseItem[]
+  returnItems PurchaseReturnItem[]
+
+  @@index([categoryId])
+  @@map("products")
+}
+
+model Sale {
+  id            Int        @id @default(autoincrement())
+  saleNumber    String     @unique @map("sale_number")
+  createdAt     String     @map("created_at")
+  subtotal      Int
+  payment       Int
+  paymentMethod String     @default("Tunai") @map("payment_method")
+  changeAmount  Int        @map("change_amount")
+  items         SaleItem[]
+  returns       PurchaseReturn[]
+
+  @@map("sales")
+}
+
+model SaleItem {
+  id          Int      @id @default(autoincrement())
+  saleId      Int      @map("sale_id")
+  productId   Int?     @map("product_id")
+  productName String   @map("product_name")
+  quantity    Int
+  unitPrice   Int      @map("unit_price")
+  unitCost    Int      @default(0) @map("unit_cost")
+  lineTotal   Int      @map("line_total")
+  sale        Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  returnItems PurchaseReturnItem[]
+
+  @@index([saleId])
+  @@index([productId])
+  @@map("sale_items")
+}model PurchaseReturn {
+  id             Int                  @id @default(autoincrement())
+  returnNumber   String               @unique @map("return_number")
+  createdAt      String               @map("created_at")
+  saleId         Int                  @map("sale_id")
+  reason         String
+  total          Int
+  sale           Sale                 @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  items          PurchaseReturnItem[]
+
+  @@index([saleId])
+  @@map("returns")
+}
+
+model PurchaseReturnItem {
+  id          Int       @id @default(autoincrement())
+  returnId    Int       @map("return_id")
+  saleItemId  Int       @map("sale_item_id")
+  productId   Int?      @map("product_id")
+  productName String    @map("product_name")
+  quantity    Int
+  unitPrice   Int       @map("unit_price")
+  lineTotal   Int       @map("line_total")
+  return      PurchaseReturn @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  saleItem    SaleItem  @relation(fields: [saleItemId], references: [id], onDelete: Restrict)
+  product     Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([returnId])
+  @@index([saleItemId])
+  @@map("return_items")
+}model Supplier {
+  id        Int        @id @default(autoincrement())
+  name      String
+  phone     String     @default("")
+  address   String     @default("")
+  notes     String     @default("")
+  createdAt String     @map("created_at")
+  purchases Purchase[]
+
+  @@map("suppliers")
+}
+
+model Purchase {
+  id            Int            @id @default(autoincrement())
+  purchaseNumber String         @unique @map("purchase_number")
+  createdAt     String         @map("created_at")
+  supplierId    Int?           @map("supplier_id")
+  supplierName  String         @default("") @map("supplier_name")
+  total         Int
+  note          String         @default("")
+  supplier      Supplier?      @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  items         PurchaseItem[]
+
+  @@map("purchases")
+}
+
+model PurchaseItem {
+  id          Int       @id @default(autoincrement())
+  purchaseId  Int       @map("purchase_id")
+  productId   Int?      @map("product_id")
+  productName String    @map("product_name")
+  quantity    Int
+  unitCost    Int       @map("unit_cost")
+  lineTotal   Int       @map("line_total")
+  purchase    Purchase  @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  product     Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([purchaseId])
+  @@index([productId])
+  @@map("purchase_items")
+}
+
+model Income {
+  id          Int    @id @default(autoincrement())
+  createdAt   String @map("created_at")
+  category    String
+  description String
+  amount      Int
+
+  @@map("incomes")
+}
+
+model Expense {
+  id          Int    @id @default(autoincrement())
+  createdAt   String @map("created_at")
+  category    String
+  description String
+  amount      Int
+
+  @@map("expenses")
+}
+model AuditLog {
+  id        Int    @id @default(autoincrement())
+  createdAt String @map("created_at")
+  actorId   Int?   @map("actor_id")
+  username  String
+  action    String
+  entity    String
+  entityId  Int?
+  details   String
+
+  @@index([createdAt])
+  @@index([entity])
+  @@map("audit_logs")
+}
+model User {
+  id           Int    @id @default(autoincrement())
+  username     String @unique
+  passwordHash String @map("password_hash")
+  role         String @default("kasir")
+  displayName  String @map("display_name")
+  createdAt    String @map("created_at")
+
+  @@map("users")
+}
