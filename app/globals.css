@@ -169,6 +169,7 @@ body:has(.login-page) .content { max-width: none; padding: 0; }
 .camera-actions { display: flex; align-items: center; gap: 10px; }
 .camera-actions small { color: var(--muted); font-size: 11px; }
 .camera-preview { display: block; width: min(100%, 360px); margin-top: 10px; border-radius: 10px; background: #15231e; aspect-ratio: 4 / 3; object-fit: cover; }
+.camera-preview[hidden] { display: none; }
 .receipt-page { max-width: 720px; margin: 0 auto; }
 .receipt-card { width: min(100%, 440px); margin: 0 auto; padding: 30px; background: white; border: 1px solid var(--line); box-shadow: var(--shadow); }
 .receipt-head { display: flex; align-items: center; justify-content: center; gap: 10px; text-align: left; padding-bottom: 22px; border-bottom: 1px dashed #bfcac4; }

@@ -16,6 +16,7 @@ Tahap awal saat ini mencakup:
 - Cetak struk transaksi dengan layout print khusus
 - Modul pembelian dengan supplier, stok masuk, dan harga modal rata-rata tertimbang
 - Modul retur penjualan dengan pengembalian stok dan validasi jumlah retur
+- Scanner barcode kamera lintas browser dan scanner USB/Bluetooth pada penjualan dan pembelian
 - Modul keuangan untuk pemasukan dan pengeluaran
 - Laporan keuangan berdasarkan periode dengan export CSV
 - Login dengan role `admin` dan `kasir`
@@ -24,7 +25,16 @@ Tahap awal saat ini mencakup:
 - Endpoint backup database di `/api/backup` khusus admin
 - Validasi server menggunakan Zod
 
-Modul manajemen pelanggan dan integrasi barcode kamera belum dimigrasikan.
+Barcode produk dapat diisi pada form tambah/edit barang. Scanner mencocokkan barcode tersebut atau SKU; scan di pembelian menambah jumlah beli otomatis.
+
+Untuk database lama, tambahkan kolom barcode sekali sebelum deploy:
+
+```sql
+ALTER TABLE products ADD COLUMN barcode TEXT;
+CREATE UNIQUE INDEX products_barcode_key ON products (barcode);
+```
+
+Jalankan SQL di atas pada Neon/PostgreSQL atau SQLite. Kolom barcode boleh kosong; isi barcode melalui form edit barang agar scanner dapat mengenali barcode pabrik.
 
 ## Menyiapkan database
 
@@ -50,7 +60,7 @@ Buka `http://localhost:3000/login`.
 
 Pada login pertama, jika belum ada tabel pengguna, aplikasi membuat akun admin dari `SIKELONTONG_ADMIN_PASSWORD`. Jika environment variable tersebut belum diatur, password pengembangan default adalah `admin123`; wajib menggantinya sebelum digunakan di luar komputer lokal.
 
-`prisma generate` harus dijalankan setelah perubahan `prisma/schema.prisma`. Jangan menjalankan `prisma db push` pada database Flask lama karena skema database lama dipakai bersama.
+`prisma generate` harus dijalankan setelah perubahan `prisma/schema.prisma`. Jangan menjalankan `prisma db push` pada database Flask lama karena skema database lama dipakai bersama. Jika menambahkan kolom seperti barcode, terapkan migrasi kolom nullable yang sesuai pada database SQLite yang dipakai aplikasi.
 
 Database Flask tetap menjadi sumber data pada tahap ini. Proyek Next.js berada di folder terpisah agar aplikasi lama tetap dapat dijalankan dan dibandingkan selama migrasi.
 

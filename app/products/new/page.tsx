@@ -21,6 +21,7 @@ export default async function NewProductPage({ searchParams }: NewProductPagePro
         <form action={createProduct} encType="multipart/form-data">
           <div className="form-grid">
             <div className="form-group"><label htmlFor="sku">Kode barang / SKU *</label><input className="field" id="sku" name="sku" required /></div>
+            <div className="form-group"><label htmlFor="barcode">Barcode</label><input className="field" id="barcode" name="barcode" inputMode="numeric" autoComplete="off" placeholder="Scan atau masukkan barcode produk" /></div>
             <div className="form-group"><label htmlFor="name">Nama barang *</label><input className="field" id="name" name="name" required /></div>
             <div className="form-group"><label htmlFor="category">Kategori</label><input className="field" id="category" name="category" defaultValue="Umum" /></div>
             <div className="form-group"><label htmlFor="unit">Satuan</label><input className="field" id="unit" name="unit" defaultValue="pcs" /></div>

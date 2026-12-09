@@ -18,6 +18,7 @@ model Category {
 model Product {
   id         Int       @id @default(autoincrement())
   sku        String    @unique(map: "products_sku_key")
+  barcode    String?   @unique(map: "products_barcode_key")
   name       String
   category   String
   categoryId Int?     @map("category_id")
