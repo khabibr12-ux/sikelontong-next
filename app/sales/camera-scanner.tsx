@@ -40,7 +40,7 @@ export function CameraScanner({ onScan }: { onScan: (value: string) => void }) {
 
     const session = ++sessionRef.current;
     setActive(true);
-    setMessage("Mengaktifkan kamera...");
+    setMessage("Mengaktifkan kamera. Izinkan akses kamera jika browser meminta.");
     try {
       const reader = new BrowserMultiFormatReader();
       const controls = await reader.decodeFromVideoDevice(undefined, videoRef.current, (result, error) => {
