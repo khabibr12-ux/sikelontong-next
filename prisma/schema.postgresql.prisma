@@ -26,16 +26,32 @@ model Product {
   imagePath  String    @default("") @map("image_path")
   cost       Int       @default(0)
   price      Int
-  stock      Int       @default(0)
-  minStock   Int       @default(5) @map("min_stock")
+  stock      Float     @default(0)
+  minStock   Float     @default(5) @map("min_stock")
   createdAt  String    @map("created_at")
   categoryRef Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   saleItems  SaleItem[]
   purchaseItems PurchaseItem[]
   returnItems PurchaseReturnItem[]
+  units      ProductUnit[]
 
   @@index([categoryId])
   @@map("products")
+}
+
+model ProductUnit {
+  id         Int      @id @default(autoincrement())
+  productId  Int      @map("product_id")
+  name       String
+  price      Int
+  conversion Float    @default(1)
+  active     Boolean  @default(true)
+  createdAt  String   @map("created_at")
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, name])
+  @@index([productId])
+  @@map("product_units")
 }
 
 model Sale {
@@ -46,6 +62,14 @@ model Sale {
   payment       Int
   paymentMethod String     @default("Tunai") @map("payment_method")
   changeAmount  Int        @map("change_amount")
+  discount      Int        @default(0)
+  note          String     @default("")
+  status        String     @default("paid")
+  customerId    Int?       @map("customer_id")
+  customerName  String     @default("") @map("customer_name")
+  cashierId     Int?       @map("cashier_id")
+  cashierName   String     @default("") @map("cashier_name")
+  customer      Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
   items         SaleItem[]
   returns       PurchaseReturn[]
 
@@ -57,7 +81,9 @@ model SaleItem {
   saleId      Int      @map("sale_id")
   productId   Int?     @map("product_id")
   productName String   @map("product_name")
-  quantity    Int
+  quantity    Float
+  unitName    String   @default("") @map("unit_name")
+  baseQuantity Float   @default(0) @map("base_quantity")
   unitPrice   Int      @map("unit_price")
   unitCost    Int      @default(0) @map("unit_cost")
   lineTotal   Int      @map("line_total")
@@ -80,6 +106,28 @@ model SaleItem {
 
   @@index([saleId])
   @@map("returns")
+}
+
+model Customer {
+  id          Int      @id @default(autoincrement())
+  name        String
+  phone       String   @default("")
+  address     String   @default("")
+  creditLimit Int      @default(0) @map("credit_limit")
+  createdAt   String   @map("created_at")
+  sales       Sale[]
+
+  @@map("customers")
+}
+
+model HeldSale {
+  id         Int    @id @default(autoincrement())
+  holdNumber String @unique @map("hold_number")
+  createdAt  String @map("created_at")
+  payload    String
+  total      Int    @default(0)
+
+  @@map("held_sales")
 }
 
 model PurchaseReturnItem {

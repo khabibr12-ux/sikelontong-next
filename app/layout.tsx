@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Navigation } from "@/app/components/navigation";
 import { getSession } from "@/lib/auth";
+import { ensurePosSchema } from "@/lib/pos-schema";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const user = await getSession();
+  if (user) await ensurePosSchema();
   return (
     <html lang="id">
       <body>

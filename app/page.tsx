@@ -2,11 +2,13 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency } from "@/lib/formatting";
 import { requireUser } from "@/lib/auth";
+import { ensurePosSchema } from "@/lib/pos-schema";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const user = await requireUser();
+  await ensurePosSchema();
   const [products, sales] = await Promise.all([
     prisma.product.findMany({ orderBy: { name: "asc" } }),
     prisma.sale.findMany({ orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 5 }),

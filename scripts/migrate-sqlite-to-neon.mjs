@@ -14,7 +14,7 @@ function quote(identifier) {
 
 const source = new DatabaseSync(sqlitePath(), { readOnly: true });
 const target = new Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
-const tables = ["categories", "products", "suppliers", "sales", "sale_items", "purchases", "purchase_items", "incomes", "expenses", "users", "returns", "return_items", "audit_logs"];
+const tables = ["categories", "products", "product_units", "customers", "held_sales", "suppliers", "sales", "sale_items", "purchases", "purchase_items", "incomes", "expenses", "users", "returns", "return_items", "audit_logs"];
 
 if (!process.env.DATABASE_URL || process.env.DATABASE_URL.startsWith("file:")) throw new Error("DATABASE_URL harus berisi connection string Neon PostgreSQL.");
 
