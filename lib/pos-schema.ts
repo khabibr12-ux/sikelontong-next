@@ -61,7 +61,7 @@ export async function ensurePosSchema() {
     )`);
     await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS store_settings (
       key TEXT PRIMARY KEY,
-      value TEXT NOT NOT NULL DEFAULT ''
+      value TEXT NOT NULL DEFAULT ''
     )`);
     await prisma.$executeRawUnsafe(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS discount INTEGER NOT NULL DEFAULT 0`);
     await prisma.$executeRawUnsafe(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS note TEXT NOT NULL DEFAULT ''`);
