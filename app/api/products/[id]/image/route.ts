@@ -3,7 +3,7 @@ import path from "node:path";
 import { prisma } from "@/lib/prisma";
 import { productImageDirectory } from "@/lib/product-images";
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) return new Response("Not found", { status: 404 });
   const product = await prisma.product.findUnique({ where: { id }, select: { imagePath: true } });
@@ -12,7 +12,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     try {
       const image = await fetch(product.imagePath, { next: { revalidate: 86400 } });
       if (!image.ok || !image.body) return new Response("Not found", { status: 404 });
-      return new Response(image.body, { headers: { "Content-Type": image.headers.get("content-type") || "image/jpeg", "Cache-Control": "public, max-age=86400" } });
+      return new Response(image.body, { headers: { "Content-Type": image.headers.get("content-type") || "image/jpeg", "Cache-Control": "no-store, must-revalidate" } });
     } catch { return new Response("Not found", { status: 404 }); }
   }
   const root = productImageDirectory();
@@ -21,6 +21,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   try {
     const data = await readFile(filePath);
     const type = filePath.endsWith(".png") ? "image/png" : filePath.endsWith(".webp") ? "image/webp" : "image/jpeg";
-    return new Response(data, { headers: { "Content-Type": type, "Cache-Control": "public, max-age=86400" } });
+    return new Response(data, { headers: { "Content-Type": type, "Cache-Control": "no-store, must-revalidate" } });
   } catch { return new Response("Not found", { status: 404 }); }
 }

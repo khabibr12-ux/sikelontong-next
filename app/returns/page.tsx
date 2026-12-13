@@ -13,7 +13,7 @@ export default async function ReturnsPage({ searchParams }: ReturnsProps) {
   await ensureReturnsSchema();
   const params = await searchParams;
   const [sales, returns] = await Promise.all([
-    prisma.sale.findMany({ orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 50, include: { items: { orderBy: { id: "asc" } } } }),
+    prisma.sale.findMany({ where: { status: { in: ["paid", "hutang"] } }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 50, include: { items: { orderBy: { id: "asc" } } } }),
     prisma.purchaseReturn.findMany({ orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 20, include: { sale: true } }),
   ]);
   const saleOptions = sales.map((sale) => ({ id: sale.id, saleNumber: sale.saleNumber, createdAt: sale.createdAt, items: sale.items.map((item) => ({ id: item.id, productName: item.productName, quantity: item.quantity, unitPrice: item.unitPrice })) }));

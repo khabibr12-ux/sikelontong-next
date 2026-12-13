@@ -6,8 +6,11 @@ import path from "node:path";
 const allowed = new Map([["image/png", ".png"], ["image/jpeg", ".jpg"], ["image/webp", ".webp"]]);
 function uploadDirectory() {
   const url = process.env.DATABASE_URL || "";
-  const dbPath = url.startsWith("file:") ? decodeURIComponent(url.slice(5)) : url;
-  return path.join(path.dirname(dbPath), "product_images");
+  if (url.startsWith("file:")) {
+    const dbPath = decodeURIComponent(url.slice(5));
+    return path.join(path.dirname(dbPath), "product_images");
+  }
+  return path.join(process.cwd(), "public", "product-images");
 }
 
 export async function saveProductImage(file: FormDataEntryValue | null) {

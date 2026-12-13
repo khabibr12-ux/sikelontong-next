@@ -55,9 +55,11 @@ export function SaleCart({ products, categories, customers, heldSales, paymentSe
     const value = Number(quantity);
     if (!unit || !Number.isFinite(value) || value <= 0) return;
     const baseQuantity = value * unit.conversion;
+    const existingProductBase = cart
+      .filter((row) => row.productId === unitProduct.id)
+      .reduce((sum, row) => sum + row.quantity * row.conversion, 0);
     const existing = cart.find((row) => row.productId === unitProduct.id && row.unitId === unit.id);
-    const existingBase = existing ? existing.quantity * existing.conversion : 0;
-    if (unitProduct.stock < existingBase + baseQuantity) return;
+    if (unitProduct.stock < existingProductBase + baseQuantity) return;
     setCart((current) => existing
       ? current.map((row) => row.productId === unitProduct.id && row.unitId === unit.id ? { ...row, quantity: row.quantity + value } : row)
       : [...current, { productId: unitProduct.id, unitId: unit.id, unitName: unit.name, name: unitProduct.name, imagePath: unitProduct.imagePath, quantity: value, price: unit.price, conversion: unit.conversion, stock: unitProduct.stock }]);
@@ -68,7 +70,12 @@ export function SaleCart({ products, categories, customers, heldSales, paymentSe
     if (rowIndex !== index) return row;
     const next = row.quantity + delta;
     if (next <= 0) return row;
-    if (next * row.conversion > row.stock) return row;
+    const otherUnitsBase = current.reduce((sum, candidate, candidateIndex) => (
+      candidateIndex !== index && candidate.productId === row.productId
+        ? sum + candidate.quantity * candidate.conversion
+        : sum
+    ), 0);
+    if (otherUnitsBase + next * row.conversion > row.stock) return row;
     return { ...row, quantity: next };
   }));
 
