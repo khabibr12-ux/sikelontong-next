@@ -7,3 +7,6 @@ out/
 *.sqlite3
 npm-debug.log*
 *.tsbuildinfo
+
+.vercel
+.env*
