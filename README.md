@@ -7,7 +7,7 @@ Versi migrasi Next.js dari aplikasi Flask SIKELONTONG.
 Tahap awal saat ini mencakup:
 
 - Next.js App Router dengan TypeScript
-- Prisma Client untuk membaca dan menulis SQLite
+- Prisma Client untuk membaca dan menulis PostgreSQL Neon
 - Model `Product`, `Category`, `Sale`, `SaleItem`, `Supplier`, `Purchase`, `PurchaseItem`, `User`, dan audit/retur
 - Daftar, pencarian, tambah, edit, dan hapus barang
 - Upload dan penyajian foto produk PNG, JPG, dan WEBP
@@ -38,12 +38,12 @@ Jalankan SQL di atas pada Neon/PostgreSQL atau SQLite. Kolom barcode boleh koson
 
 ## Menyiapkan database
 
-Salin `.env.example` menjadi `.env` atau `.env.local`, lalu sesuaikan `DATABASE_URL` dengan database SIKELONTONG Flask. Jangan menjalankan `prisma db push` pada database lama karena skema database lama sedang dipakai bersama.
+Salin `.env.example` menjadi `.env` atau `.env.local`, lalu isi `DATABASE_URL` dengan Neon PostgreSQL. Gunakan connection string pooled Neon agar aplikasi serverless tetap stabil.
 
 Contoh Windows:
 
 ```env
-DATABASE_URL="file:C:/Users/ASUS/AppData/Local/SIKELONTONG/sikelontong.db"
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/neondb?sslmode=require&channel_binding=require"
 SIKELONTONG_AUTH_SECRET="ganti-dengan-string-rahasia-yang-panjang"
 SIKELONTONG_ADMIN_PASSWORD="ganti-password-admin"
 ```

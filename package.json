@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "prisma generate --schema prisma/schema.prisma && next dev",
-    "build": "prisma generate --schema prisma/schema.prisma && next build",
+    "dev": "prisma generate --schema prisma/schema.postgresql.prisma && next dev",
+    "build": "prisma generate --schema prisma/schema.postgresql.prisma && next build",
     "start": "next start",
     "lint": "next lint",
     "prisma:generate": "prisma generate",
