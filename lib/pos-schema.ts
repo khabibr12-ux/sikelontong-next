@@ -28,6 +28,10 @@ export async function ensurePosSchema() {
       payload TEXT NOT NULL,
       total INTEGER NOT NULL DEFAULT 0
     )`);
+    await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS store_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL DEFAULT ''
+    )`);
     const saleColumns = await prisma.$queryRawUnsafe<{ name: string }[]>(`PRAGMA table_info(sales)`);
     const saleNames = new Set(saleColumns.map((column) => column.name));
     if (!saleNames.has("discount")) await prisma.$executeRawUnsafe(`ALTER TABLE sales ADD COLUMN discount INTEGER NOT NULL DEFAULT 0`);
@@ -54,6 +58,10 @@ export async function ensurePosSchema() {
     await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS held_sales (
       id SERIAL PRIMARY KEY, hold_number TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL,
       payload TEXT NOT NULL, total INTEGER NOT NULL DEFAULT 0
+    )`);
+    await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS store_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NOT NULL DEFAULT ''
     )`);
     await prisma.$executeRawUnsafe(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS discount INTEGER NOT NULL DEFAULT 0`);
     await prisma.$executeRawUnsafe(`ALTER TABLE sales ADD COLUMN IF NOT EXISTS note TEXT NOT NULL DEFAULT ''`);

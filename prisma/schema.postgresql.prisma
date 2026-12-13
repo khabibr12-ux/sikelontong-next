@@ -221,6 +221,12 @@ model AuditLog {
   @@index([entity])
   @@map("audit_logs")
 }
+model StoreSetting {
+  key   String @id
+  value String @default("")
+
+  @@map("store_settings")
+}
 model User {
   id           Int    @id @default(autoincrement())
   username     String @unique

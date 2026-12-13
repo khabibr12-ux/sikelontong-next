@@ -34,9 +34,8 @@ export default async function ReceiptPage({ params }: ReceiptProps) {
           {sale.paymentMethod === "Tunai" && <div><span>Kembalian</span><strong>{formatCurrency(sale.changeAmount)}</strong></div>}
         </div>
         {sale.note && <p className="receipt-thanks">Catatan: {sale.note}</p>}
-        {sale.status === "demo_paid" && <p className="receipt-thanks">QRIS DEMO — tidak ada pembayaran nyata.</p>}
-        {sale.status === "pending_verification" && <p className="receipt-thanks">Transfer menunggu verifikasi kasir/admin.</p>}
-        {sale.status === "pending_verification" && <form action={verifyTransfer} className="no-print" style={{ marginTop: 12 }}><input type="hidden" name="id" value={sale.id} /><button className="button button-primary" type="submit" style={{ width: "100%" }}>Verifikasi transfer diterima</button></form>}
+        {sale.status === "pending_verification" && <p className="receipt-thanks">{sale.paymentMethod === "QRIS" ? "QRIS" : "Transfer"} menunggu verifikasi kasir/admin.</p>}
+        {sale.status === "pending_verification" && <form action={verifyTransfer} className="no-print" style={{ marginTop: 12 }}><input type="hidden" name="id" value={sale.id} /><button className="button button-primary" type="submit" style={{ width: "100%" }}>Verifikasi pembayaran diterima</button></form>}
         <p className="receipt-thanks">Terima kasih telah berbelanja.</p>
       </div>
     </div>

@@ -12,7 +12,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
   await requireUser();
   await ensurePosSchema();
   const params = await searchParams;
-  const [products, categories, recentSales, customers, heldSales] = await Promise.all([
+  const [products, categories, recentSales, customers, heldSales, paymentSettings] = await Promise.all([
     prisma.product.findMany({
       where: { stock: { gt: 0 } },
       orderBy: { name: "asc" },
@@ -22,6 +22,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
     prisma.sale.findMany({ orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 15 }),
     prisma.customer.findMany({ orderBy: { name: "asc" } }),
     prisma.heldSale.findMany({ orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 20 }),
+    prisma.storeSetting.findMany(),
   ]);
   return (
     <div className="pos-page">
@@ -31,7 +32,7 @@ export default async function SalesPage({ searchParams }: SalesPageProps) {
       </div>
       {params.error && <div className="error" role="alert">{params.error}</div>}
       {params.success && <div className="success" role="status">{params.success}</div>}
-      <SaleCart products={products} categories={categories} customers={customers} heldSales={heldSales} />
+      <SaleCart products={products} categories={categories} customers={customers} heldSales={heldSales} paymentSettings={Object.fromEntries(paymentSettings.map((item) => [item.key, item.value]))} />
       <div className="panel section-gap">
         <div className="section-heading"><div><p className="eyebrow">Riwayat</p><h2>Penjualan terbaru</h2></div></div>
         <div className="table-wrap"><table><thead><tr><th>Nomor</th><th>Waktu</th><th>Kasir</th><th>Metode</th><th>Status</th><th>Total</th><th>Kembalian</th></tr></thead><tbody>

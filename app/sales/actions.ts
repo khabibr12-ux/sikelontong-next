@@ -96,7 +96,7 @@ export async function createSale(formData: FormData) {
         customerName = customer.name;
       }
 
-      const status = parsed.data.paymentMethod === "Transfer" ? "pending_verification" : parsed.data.paymentMethod === "Hutang" ? "hutang" : parsed.data.paymentMethod === "QRIS" ? "demo_paid" : "paid";
+      const status = parsed.data.paymentMethod === "Transfer" || parsed.data.paymentMethod === "QRIS" ? "pending_verification" : parsed.data.paymentMethod === "Hutang" ? "hutang" : "paid";
       const sale = await tx.sale.create({
         data: {
           saleNumber: parsed.data.idempotencyKey,
@@ -125,7 +125,7 @@ export async function createSale(formData: FormData) {
         },
       });
 
-      if (status === "paid" || status === "hutang" || status === "demo_paid") {
+      if (status === "paid" || status === "hutang") {
         for (const item of items) {
           const updated = await tx.product.updateMany({ where: { id: item.productId, stock: { gte: item.baseQuantity } }, data: { stock: { decrement: item.baseQuantity } } });
           if (updated.count !== 1) throw new Error(`Stok ${item.productName} berubah. Muat ulang halaman lalu coba lagi.`);

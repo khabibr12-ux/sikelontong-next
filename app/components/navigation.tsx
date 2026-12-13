@@ -15,6 +15,7 @@ const links = [
   ["Keuangan", "/finance", "◈"],
   ["Laporan", "/reports", "▥"],
   ["Pengguna", "/users", "♙"],
+  ["Pengaturan", "/settings", "⚙"],
 ];
 
 export function Navigation({ role }: { role?: "admin" | "kasir" }) {
@@ -22,7 +23,7 @@ export function Navigation({ role }: { role?: "admin" | "kasir" }) {
   return <nav className="nav" aria-label="Navigasi utama">
     <div className="nav-label">WORKSPACE</div>
     {links.map(([label, href, icon]) => {
-      if ((label === "Pemasok" || label === "Pengguna") && role !== "admin") return null;
+      if ((label === "Pemasok" || label === "Pengguna" || label === "Pengaturan") && role !== "admin") return null;
       const active = href === "/" ? pathname === "/" : href !== "#" && pathname.startsWith(href);
       return <Link className={active ? "active" : ""} aria-current={active ? "page" : undefined} key={label} href={href}>
         <span className="nav-icon">{icon}</span><span>{label}</span>{href === "#" && <span className="nav-soon">Soon</span>}
